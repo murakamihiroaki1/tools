@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画像連結アプリ | 複数画像をドラッグ＆ドロップで結合</title>
+  <meta name="description" content="複数画像をドラッグ＆ドロップまたはファイル選択で読み込み、2?16枚を好きなレイアウトで1枚に連結できる無料の画像連結アプリです。1×n、2×n、3×n、4×n、n×1、n×2、n×3、n×4に対応。" />
+  <meta name="keywords" content="画像連結,画像結合,画像マージ,複数画像,ドラッグアンドドロップ,画像編集,コラージュ,PNG,Webアプリ" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <meta name="author" content="OpenAI" />
+  <link rel="canonical" href="https://image-merge.pages.dev/" />
+  <link rel="alternate" hreflang="ja" href="https://image-merge.pages.dev/" />
+  <link rel="alternate" hreflang="en" href="https://image-merge.pages.dev/#en" />
+  <link rel="alternate" hreflang="x-default" href="https://image-merge.pages.dev/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="画像連結アプリ" />
+  <meta property="og:title" content="画像連結アプリ | 複数画像をドラッグ＆ドロップで結合" />
+  <meta property="og:description" content="複数画像を読み込んで、2?16枚を選んだパターンで1枚に連結できる無料の画像連結アプリです。" />
+  <meta property="og:url" content="https://image-merge.pages.dev/" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="画像連結アプリ | 複数画像をドラッグ＆ドロップで結合" />
+  <meta name="twitter:description" content="2?16枚の画像を、1×n / 2×n / 3×n / 4×n / n×1 / n×2 / n×3 / n×4 で連結できる無料Webアプリ。" />
+
+  <meta name="theme-color" content="#2563eb" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "画像連結アプリ",
+      "url": "https://image-merge.pages.dev/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web Browser",
+      "browserRequirements": "JavaScript対応ブラウザ",
+      "inLanguage": "ja",
+      "description": "複数画像をドラッグ＆ドロップまたはファイル選択で読み込み、2?16枚を任意のパターンで1枚に連結できる無料の画像連結アプリ。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --danger: #dc2626;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* PC操作時にプレビューを右側に固定表示 */
+    .preview-card {
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+
+    .dropzone {
+      border: 2px dashed #93c5fd;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 100%);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .dropzone p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .field select,
+    .field input,
+    .field button,
+    .action-row button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .field button,
+    .action-row button {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .field button:hover,
+    .action-row button:hover {
+      filter: brightness(1.05);
+    }
+
+    .field button.secondary,
+    .action-row button.secondary {
+      background: #eef2ff;
+      color: #1e3a8a;
+      border: 1px solid #c7d2fe;
+    }
+
+    .field button.danger,
+    .action-row button.danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+    }
+
+    .inline {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* 保存 + クリアボタン用レイアウト */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-small {
+      padding: 10px 10px;
+      font-size: 0.85rem;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .thumb-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .thumb {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .thumb:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .thumb.dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+
+    .thumb.drag-over {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .thumb {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      background: #f3f4f6;
+    }
+
+    .thumb .meta {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canvas-wrap {
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      overflow: auto;
+      background:
+        linear-gradient(45deg, #f3f4f6 25%, transparent 25%),
+        linear-gradient(-45deg, #f3f4f6 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f3f4f6 75%),
+        linear-gradient(-45deg, transparent 75%, #f3f4f6 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      min-height: 280px;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+      border-radius: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+      padding: 40px 12px;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .toggle-row label {
+      margin: 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 920px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta property="og:image" content="https://image-merge.pages.dev/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Production SEO files expected at site root -->
+  <!-- https://image-merge.pages.dev/robots.txt -->
+  <!-- https://image-merge.pages.dev/sitemap.xml -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "画像連結とは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "画像連結とは、複数の画像を横または縦、グリッド形式で1枚の画像にまとめることです。SNS投稿、コラージュ作成、比較画像作成などでよく利用されます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "このツールでは何枚の画像を連結できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "この画像連結アプリでは2枚から最大16枚までの画像を連結できます。1×n、2×n、3×n、4×n、n×1など複数のレイアウトに対応しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "3×3の9枚画像を作ることはできますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。連結枚数を9枚に設定し、3×nまたはn×3のレイアウトを選択することで、3×3の画像グリッドを作成できます。Instagramグリッドや比較画像作成に便利です。"
+        }
+      }
+    ]
+  }
+  </script>
+
+</head>
+<body>
+  <header class="sr-only">
+    <h1>画像連結アプリ</h1>
+    <p style="font-size:14px;margin-bottom:20px">
+      English version available → <a href="#en">Image Merge Tool (English)</a>
+    </p>
+    <p>複数画像をドラッグ＆ドロップまたはファイル選択で読み込み、2?16枚を選択したレイアウトで1枚に結合できるWebアプリです。</p>
+  </header>
+  <div class="wrap">
+    <h1>画像連結アプリ</h1>
+    <p class="lead">
+      複数画像をドラッグ＆ドロップ、またはファイル選択で読み込み、指定した枚数と並び方で1枚の画像に連結できます。
+      2?16枚に対応し、1×n / 2×n / 3×n / 4×n / n×1 / n×2 / n×3 / n×4 を選択可能です。
+      ブラウザ上で完結するため、画像をすばやく安全にまとめたいときに便利です。
+    </p>
+
+    <div class="grid">
+      <section class="card">
+        <h2 class="section-title">設定</h2>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="画像を追加">
+          <strong>ここに画像をドロップ</strong>
+          <p>またはクリックして複数画像を選択してください<br>JPEG / PNG / WebP / GIF などに対応</p>
+        </div>
+        <input id="fileInput" class="hidden" type="file" accept="image/*" multiple />
+
+        <div class="controls">
+          <div class="field">
+            <label for="imageCount">連結する枚数</label>
+            <select id="imageCount"></select>
+            <div class="hint">先頭から指定枚数ぶんを使用します。</div>
+          </div>
+
+          <div class="field">
+            <label for="layoutPattern">連結パターン</label>
+            <select id="layoutPattern">
+              <option value="1xn">1 × n</option>
+              <option value="2xn">2 × n</option>
+              <option value="3xn">3 × n</option>
+              <option value="4xn">4 × n</option>
+              <option value="nx1">n × 1</option>
+              <option value="nx2">n × 2</option>
+              <option value="nx3">n × 3</option>
+              <option value="nx4">n × 4</option>
+            </select>
+            <div class="hint">指定パターンに合わせて行数・列数を自動計算します。</div>
+          </div>
+
+          <div class="field">
+            <label>プリセット</label>
+            <div class="inline">
+              <button id="preset3x3Btn" type="button">3×3プリセット</button>
+              <button id="preset4x4Btn" type="button">4×4プリセット</button>
+            </div>
+            <div class="hint">3×3 は 9枚 + 3×n、4×4 は 16枚 + 4×n を自動設定します。</div>
+          </div>
+
+          <div class="inline">
+            <div class="field">
+              <label for="cellSize">1マスのサイズ</label>
+              <input id="cellSize" type="number" min="80" max="2000" step="10" value="300" />
+            </div>
+            <div class="field">
+              <label for="gapSize">画像間の余白</label>
+              <input id="gapSize" type="number" min="0" max="100" step="1" value="8" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="toggle-row">
+              <input id="gaplessMode" type="checkbox" />
+              <label for="gaplessMode">余白なしモード</label>
+            </div>
+            <div class="hint">オンにすると画像間の余白を0にして出力します。</div>
+          </div>
+
+          <div class="action-row">
+            <button id="downloadBtn" type="button">PNGで保存</button>
+            <button id="clearBtn" type="button" class="danger">画像をクリア</button>
+          </div>
+        </div>
+
+        <div id="status" class="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card preview-card">
+        <div class="preview-toolbar">
+          <div class="badge"><span>読込画像</span><strong id="loadedCount">0枚</strong></div>
+          <div class="badge"><span>使用予定</span><strong id="usedCount">0枚</strong></div>
+          <div class="badge"><span>出力サイズ</span><strong id="outputSize">-</strong></div>
+        </div>
+
+        <div id="canvasWrap" class="canvas-wrap">
+          <div id="emptyState" class="empty">まだプレビューは表示されていません。<br>画像を追加すると自動でリアルタイムプレビューされます。</div>
+          <canvas id="canvas" class="hidden"></canvas>
+        </div>
+
+        <p class="footer-note">
+          画像は各マス内にアスペクト比を保ったまま中央配置されます。サムネイルはドラッグ＆ドロップで並び替えできます。余白なしモードにも対応しています。
+        </p>
+
+        <h2 class="section-title" style="margin-top: 18px;">読み込み画像一覧</h2>
+        <div id="thumbList" class="thumb-list"></div>
+      </section>
+    </div>
+  </div>
+  <section style="max-width:900px;margin:60px auto 20px auto;line-height:1.8;color:#374151">
+<h2>画像連結とは</h2>
+<p>
+画像連結とは、複数の画像を1枚の画像にまとめる編集方法です。横方向（1×n）、縦方向（n×1）、またはグリッド（2×2、3×3、4×4など）に配置してコラージュ画像を作成できます。
+SNS投稿、ブログ素材、比較画像、ビフォーアフター画像など様々な用途で利用されています。
+</p>
+
+<h3>よく使われる画像連結パターン</h3>
+<ul>
+<li>2枚連結（左右比較画像）</li>
+<li>3枚横並び</li>
+<li>4枚コラージュ</li>
+<li>9枚連結（3×3 Instagramグリッド）</li>
+<li>16枚グリッド（4×4）</li>
+</ul>
+
+<h2>この画像連結ツールの使い方</h2>
+<h3>1. 画像を追加</h3>
+<p>ドラッグ＆ドロップまたはファイル選択から複数画像を読み込みます。</p>
+
+<h3>2. 枚数とレイアウトを選択</h3>
+<p>
+2?16枚の画像枚数を選択し、1×n、2×n、3×n、4×n、n×1などのレイアウトを選びます。
+</p>
+
+<h3>3. 連結画像を作成</h3>
+<p>
+「連結画像を作成」を押すと、ブラウザ上で画像が結合されます。
+PNG形式でダウンロードできます。
+</p>
+
+<h2>よくある用途</h2>
+<ul>
+<li>9枚連結（Instagramグリッド投稿）</li>
+<li>3×3画像コラージュ</li>
+<li>商品比較画像</li>
+<li>ビフォーアフター画像</li>
+<li>SNS投稿用コラージュ</li>
+</ul>
+
+<h2>Image Merge Tool (English)</h2>
+<p>
+This free online image merge tool lets you combine multiple images into a single image.
+You can merge 2?16 images in layouts such as horizontal (1×n), vertical (n×1), or grid layouts like 3×3 and 4×4.
+</p>
+
+<p>
+Common use cases include social media collages, comparison images, Instagram grid posts, and photo collections.
+</p>
+</section>
+
+<section id="en" style="max-width:900px;margin:80px auto;line-height:1.8">
+<h2>Image Merge Tool</h2>
+<p>
+This free online image merge tool lets you combine multiple images into a single image directly in your browser.
+You can merge 2 to 16 images in layouts such as horizontal (1×n), vertical (n×1), or grid formats like 3×3 and 4×4.
+</p>
+
+<h3>How to merge images</h3>
+<ol>
+<li>Upload images using drag & drop or the file picker.</li>
+<li>Select the number of images (2?16).</li>
+<li>Choose a layout such as 1×n, 2×n, 3×n, or n×3.</li>
+<li>Click <strong>Create merged image</strong>.</li>
+<li>Download the result as a PNG file.</li>
+</ol>
+
+<h3>Popular image merge layouts</h3>
+<ul>
+<li>2 images side?by?side comparison</li>
+<li>3 images horizontal collage</li>
+<li>4 image grid</li>
+<li>9 image grid (3×3 Instagram layout)</li>
+<li>16 image grid (4×4 collage)</li>
+</ul>
+
+<h3>Common use cases</h3>
+<ul>
+<li>Instagram grid posts</li>
+<li>Photo collage creation</li>
+<li>Before / after comparisons</li>
+<li>Product comparison images</li>
+<li>Social media posts</li>
+</ul>
+</section>
+
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const imageCountSelect = document.getElementById('imageCount');
+    const layoutPatternSelect = document.getElementById('layoutPattern');
+    const cellSizeInput = document.getElementById('cellSize');
+    const gapSizeInput = document.getElementById('gapSize');
+    const gaplessModeInput = document.getElementById('gaplessMode');
+    const preset3x3Btn = document.getElementById('preset3x3Btn');
+    const preset4x4Btn = document.getElementById('preset4x4Btn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const loadedCountEl = document.getElementById('loadedCount');
+    const usedCountEl = document.getElementById('usedCount');
+    const outputSizeEl = document.getElementById('outputSize');
+    const thumbList = document.getElementById('thumbList');
+    const statusEl = document.getElementById('status');
+    const canvas = document.getElementById('canvas');
+    const canvasWrap = document.getElementById('canvasWrap');
+    const emptyState = document.getElementById('emptyState');
+    const ctx = canvas.getContext('2d');
+
+    const images = [];
+
+    function initImageCountOptions() {
+      for (let i = 2; i <= 16; i += 1) {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = `${i}枚`;
+        if (i === 4) option.selected = true;
+        imageCountSelect.appendChild(option);
+      }
+    }
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle('error', isError);
+    }
+
+    function updateCounters() {
+      loadedCountEl.textContent = `${images.length}枚`;
+      const desired = Number(imageCountSelect.value || 2);
+      const usable = Math.min(images.length, desired);
+      usedCountEl.textContent = `${usable}枚`;
+    }
+
+    function refreshPreview() {
+      updateCounters();
+      if (images.length >= 2) {
+        generateComposite(true);
+      } else {
+        resetCanvas();
+      }
+    }
+
+    function clearThumbs() {
+      thumbList.innerHTML = '';
+    }
+
+    function renderThumbs() {
+      clearThumbs();
+      if (images.length === 0) return;
+
+      images.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'thumb';
+        div.draggable = true;
+        div.dataset.index = String(index);
+        div.innerHTML = `
+          <img src="${item.url}" alt="画像${index + 1}">
+          <div class="meta">${index + 1}. ${escapeHtml(item.file.name)}</div>
+        `;
+
+        div.addEventListener('dragstart', () => {
+          div.classList.add('dragging');
+        });
+
+        div.addEventListener('dragend', () => {
+          div.classList.remove('dragging');
+          div.classList.remove('drag-over');
+        });
+
+        div.addEventListener('dragover', (event) => {
+          event.preventDefault();
+          div.classList.add('drag-over');
+        });
+
+        div.addEventListener('dragleave', () => {
+          div.classList.remove('drag-over');
+        });
+
+        div.addEventListener('drop', (event) => {
+          event.preventDefault();
+          const fromIndex = Number(document.querySelector('.thumb.dragging')?.dataset.index);
+          const toIndex = Number(div.dataset.index);
+          div.classList.remove('drag-over');
+
+          if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex) || fromIndex === toIndex) {
+            return;
+          }
+
+          const [moved] = images.splice(fromIndex, 1);
+          images.splice(toIndex, 0, moved);
+          renderThumbs();
+          refreshPreview();
+          setStatus(`画像の順番を変更しました。`);
+        });
+
+        thumbList.appendChild(div);
+      });
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function revokeAllObjectUrls() {
+      for (const item of images) {
+        if (item.revoke !== false && typeof item.url === 'string' && item.url.startsWith('blob:')) {
+          URL.revokeObjectURL(item.url);
+        }
+      }
+    }
+
+    function resetCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.classList.add('hidden');
+      emptyState.classList.remove('hidden');
+      outputSizeEl.textContent = '-';
+    }
+
+    function clearAll() {
+      revokeAllObjectUrls();
+      images.length = 0;
+      fileInput.value = '';
+      renderThumbs();
+      updateCounters();
+      resetCanvas();
+      setStatus('画像をクリアしました。');
+    }
+
+    function getPatternSpec(pattern, count) {
+      if (/^([1-4])xn$/.test(pattern)) {
+        const rows = Number(pattern[0]);
+        const cols = Math.ceil(count / rows);
+        return { rows, cols };
+      }
+
+      if (/^nx([1-4])$/.test(pattern)) {
+        const cols = Number(pattern[2]);
+        const rows = Math.ceil(count / cols);
+        return { rows, cols };
+      }
+
+      return { rows: 1, cols: count };
+    }
+
+    function drawImageContain(image, x, y, boxWidth, boxHeight) {
+      const scale = Math.min(boxWidth / image.width, boxHeight / image.height);
+      const drawWidth = image.width * scale;
+      const drawHeight = image.height * scale;
+      const offsetX = x + (boxWidth - drawWidth) / 2;
+      const offsetY = y + (boxHeight - drawHeight) / 2;
+      ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+    }
+
+    function generateComposite(silent = false) {
+      const desiredCount = Number(imageCountSelect.value);
+      const cellSize = Number(cellSizeInput.value);
+      const gap = gaplessModeInput.checked ? 0 : Number(gapSizeInput.value);
+      const pattern = layoutPatternSelect.value;
+
+      if (images.length < 2) {
+        if (!silent) setStatus('2枚以上の画像を読み込んでください。', true);
+        return;
+      }
+
+      if (images.length < desiredCount) {
+        if (!silent) setStatus(`現在の読み込み枚数は${images.length}枚です。${desiredCount}枚以上読み込んでください。`, true);
+        return;
+      }
+
+      if (!Number.isFinite(cellSize) || cellSize < 80) {
+        if (!silent) setStatus('1マスのサイズは80以上で指定してください。', true);
+        return;
+      }
+
+      if (!Number.isFinite(gap) || gap < 0) {
+        if (!silent) setStatus('余白は0以上で指定してください。', true);
+        return;
+      }
+
+      const selectedImages = images.slice(0, desiredCount).map(item => item.img);
+      const { rows, cols } = getPatternSpec(pattern, desiredCount);
+      const width = cols * cellSize + (cols - 1) * gap;
+      const height = rows * cellSize + (rows - 1) * gap;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      selectedImages.forEach((img, index) => {
+        const row = Math.floor(index / cols);
+        const col = index % cols;
+        const x = col * (cellSize + gap);
+        const y = row * (cellSize + gap);
+        drawImageContain(img, x, y, cellSize, cellSize);
+      });
+
+      emptyState.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      outputSizeEl.textContent = `${width} × ${height}`;
+      updateCounters();
+      if (!silent) {
+        setStatus(`連結画像を作成しました（${rows}行 × ${cols}列 / ${desiredCount}枚）。`);
+      }
+    }
+
+    function downloadCanvas() {
+      if (canvas.classList.contains('hidden')) {
+        setStatus('先に連結画像を作成してください。', true);
+        return;
+      }
+
+      const link = document.createElement('a');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `concatenated-image-${stamp}.png`;
+      link.click();
+      setStatus('PNGを書き出しました。');
+    }
+
+    async function loadImageFile(file) {
+      const tryObjectUrl = () => new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => resolve({ file, img, url });
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('object-url failed'));
+        };
+        img.src = url;
+      });
+
+      const tryDataUrl = () => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve({ file, img, url: reader.result, revoke: false });
+          img.onerror = () => reject(new Error('data-url failed'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('file-reader failed'));
+        reader.readAsDataURL(file);
+      });
+
+      try {
+        return await tryObjectUrl();
+      } catch {
+        return await tryDataUrl();
+      }
+    }
+
+    async function loadFiles(fileList) {
+      const files = [...fileList].filter(file => file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name));
+
+      if (files.length === 0) {
+        setStatus('画像ファイルを選択してください。', true);
+        return;
+      }
+
+      const remaining = 16 - images.length;
+      const accepted = files.slice(0, remaining);
+      const skipped = files.length - accepted.length;
+
+      const results = [];
+      const failed = [];
+
+      for (const file of accepted) {
+        try {
+          const loaded = await loadImageFile(file);
+          results.push(loaded);
+        } catch {
+          failed.push(file.name);
+        }
+      }
+
+      if (results.length > 0) {
+        images.push(...results);
+        renderThumbs();
+        refreshPreview();
+      }
+
+      let message = '';
+      if (results.length > 0) {
+        message += `${results.length}枚の画像を追加しました。`;
+      }
+      if (skipped > 0) {
+        message += `${message ? ' ' : ''}最大16枚までのため、${skipped}枚は追加されませんでした。`;
+      }
+      if (failed.length > 0) {
+        const names = failed.slice(0, 3).join('、');
+        const extra = failed.length > 3 ? ` ほか${failed.length - 3}枚` : '';
+        message += `${message ? ' ' : ''}読み込み失敗: ${names}${extra}。`;
+      }
+
+      if (!message) {
+        message = '画像の読み込みに失敗しました。';
+      }
+
+      setStatus(message, failed.length > 0 && results.length === 0);
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', (event) => {
+      if (event.target.files?.length) {
+        loadFiles(event.target.files);
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach(type => {
+      dropzone.addEventListener(type, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dropzone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'dragend', 'drop'].forEach(type => {
+      dropzone.addEventListener(type, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dropzone.classList.remove('dragover');
+      });
+    });
+
+    dropzone.addEventListener('drop', (event) => {
+      const dt = event.dataTransfer;
+      if (dt?.files?.length) {
+        loadFiles(dt.files);
+      }
+    });
+
+    imageCountSelect.addEventListener('change', refreshPreview);
+    layoutPatternSelect.addEventListener('change', refreshPreview);
+    cellSizeInput.addEventListener('input', refreshPreview);
+    gapSizeInput.addEventListener('input', refreshPreview);
+    gaplessModeInput.addEventListener('change', () => {
+      gapSizeInput.disabled = gaplessModeInput.checked;
+      refreshPreview();
+    });
+    preset3x3Btn.addEventListener('click', () => {
+      imageCountSelect.value = '9';
+      layoutPatternSelect.value = '3xn';
+      refreshPreview();
+      setStatus('3×3プリセットを適用しました。');
+    });
+    preset4x4Btn.addEventListener('click', () => {
+      imageCountSelect.value = '16';
+      layoutPatternSelect.value = '4xn';
+      refreshPreview();
+      setStatus('4×4プリセットを適用しました。');
+    });
+    downloadBtn.addEventListener('click', downloadCanvas);
+    clearBtn.addEventListener('click', clearAll);
+
+    initImageCountOptions();
+    gapSizeInput.disabled = gaplessModeInput.checked;
+    updateCounters();
+  </script>
+</body>
+</html>

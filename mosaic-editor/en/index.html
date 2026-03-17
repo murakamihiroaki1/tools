@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画像モザイク・ぼかし・黒塗りエディタ</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #60a5fa;
+      --danger: #ef4444;
+      --border: #334155;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+    }
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar {
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .section + .section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .dropzone {
+      border: 2px dashed #475569;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.7);
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent-2);
+      background: rgba(30, 41, 59, 0.95);
+      transform: translateY(-1px);
+    }
+    .dropzone strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .dropzone span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hidden { display: none !important; }
+
+    .button-row, .shape-grid, .size-grid, .mode-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .shape-grid, .size-grid, .mode-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .button-row.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    button, .chip {
+      appearance: none;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    button:hover, .chip:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-1px);
+    }
+    button.primary {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      border-color: #3b82f6;
+    }
+    button.danger {
+      background: linear-gradient(180deg, #dc2626, #b91c1c);
+      border-color: #ef4444;
+    }
+    .chip.active {
+      border-color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.18);
+      color: #dbeafe;
+    }
+
+    .label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #60a5fa;
+    }
+
+    .shortcuts {
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .shortcut {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    kbd {
+      font-family: inherit;
+      background: #0b1220;
+      border: 1px solid #475569;
+      border-bottom-width: 2px;
+      border-radius: 8px;
+      padding: 2px 8px;
+      color: #dbeafe;
+      white-space: nowrap;
+    }
+
+    .main {
+      padding: 16px;
+      min-height: 80vh;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .file-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 10px;
+      max-height: 260px;
+      overflow: auto;
+    }
+    .file-item {
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.62);
+      cursor: pointer;
+      transition: 0.18s ease;
+      text-align: center;
+    }
+    .file-item.active {
+      border-color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.18);
+    }
+    .file-item img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 4px;
+      background: #0b1220;
+    }
+    .file-name {
+      font-size: 0.7rem;
+      word-break: break-all;
+      line-height: 1.2;
+    }
+    .file-meta {
+      color: var(--muted);
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: auto;
+      background:
+        linear-gradient(45deg, #0b1220 25%, #111827 25%, #111827 50%, #0b1220 50%, #0b1220 75%, #111827 75%, #111827 100%);
+      background-size: 24px 24px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      min-height: 70vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      background: #fff;
+      touch-action: none;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+    }
+    .placeholder strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .status {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      min-height: 1.4em;
+    }
+
+    .note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .main {
+        min-height: auto;
+      }
+      .canvas-wrap {
+        min-height: 55vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>画像モザイク・ぼかし・黒塗りエディタ</h1>
+      <p>画像を複数読み込みし、投げ縄・楕円・長方形で選択した範囲へモザイク・ぼかし・黒塗りを適用できる静的Webページです。スマホ操作と一括保存にも対応しています。</p>
+    </div>
+
+    <div class="layout">
+      <aside class="panel sidebar">
+        <div class="section">
+          <h2>画像の読み込み</h2>
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <strong>クリックまたはドラッグ＆ドロップ</strong>
+            <span>画像ファイルを複数選択できます</span>
+          </div>
+          <input id="fileInput" class="hidden" type="file" accept="image/*" multiple />
+          <div class="status" id="status">画像を選択してください。</div>
+        </div>
+
+        <div class="section">
+          <h2>読み込み済み画像</h2>
+          <div id="fileList" class="file-list"></div>
+        </div>
+
+        <div class="section">
+          <h2>処理モード</h2>
+          <div class="mode-grid">
+            <button class="chip active" data-mode="mosaic">モザイク</button>
+            <button class="chip" data-mode="blur">ぼかし</button>
+            <button class="chip" data-mode="blackout">黒塗り</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>選択形状</h2>
+          <div class="shape-grid">
+            <button class="chip active" data-shape="lasso">投げ縄</button>
+            <button class="chip" data-shape="ellipse">楕円</button>
+            <button class="chip" data-shape="rect">長方形</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>モザイクサイズ</h2>
+          <div class="size-grid">
+            <button class="chip" data-size="5">5</button>
+            <button class="chip active" data-size="10">10</button>
+            <button class="chip" data-size="20">20</button>
+          </div>
+          <div style="height: 12px"></div>
+          <div class="label">
+            <span>スライダー</span>
+            <strong id="sizeValue">10</strong>
+          </div>
+          <input id="sizeSlider" type="range" min="2" max="60" step="1" value="10" />
+          <p class="note">プリセットボタンでも、スライダーでも指定できます。</p>
+        </div>
+
+        <div class="section">
+          <h2>操作</h2>
+          <div class="button-row two">
+            <button id="applyBtn" class="primary">モザイクを適用</button>
+            <button id="clearSelectionBtn">選択解除</button>
+            <button id="undoBtn">元に戻す</button>
+            <button id="saveBtn">現在画像を保存</button>
+            <button id="saveAllBtn">一括保存</button>
+            <button id="fitBtn">画面に合わせる</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>ショートカット</h2>
+          <div class="shortcuts">
+            <div class="shortcut"><span>処理を適用</span><kbd>Ctrl + M</kbd></div>
+            <div class="shortcut"><span>元に戻す</span><kbd>Ctrl + Z</kbd></div>
+            <div class="shortcut"><span>選択解除</span><kbd>Ctrl + D</kbd></div>
+            <div class="shortcut"><span>画像全選択</span><kbd>Ctrl + A</kbd></div>
+            <div class="shortcut"><span>一括保存</span><kbd>Ctrl + Shift + S</kbd></div>
+            <div class="shortcut"><span>保存</span><kbd>Ctrl + S</kbd></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel main">
+        <div class="toolbar">
+          <span class="note">現在の処理: <strong id="currentModeLabel">モザイク</strong></span>
+          <span class="note">現在の形状: <strong id="currentShapeLabel">投げ縄</strong></span>
+          <span class="note">現在のサイズ: <strong id="currentSizeLabel">10</strong></span>
+          <span class="note">スマホでは1本指で描画、2本指でスクロール/ズームしてください。</span>
+          <span class="note">Ctrl+A で画像全体を選択できます。</span>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <div id="placeholder" class="placeholder">
+            <strong>プレビューはここに表示されます</strong>
+            画像を選択すると編集を開始できます。
+          </div>
+          <canvas id="canvas" class="hidden"></canvas>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileList = document.getElementById('fileList');
+    const statusEl = document.getElementById('status');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const placeholder = document.getElementById('placeholder');
+    const applyBtn = document.getElementById('applyBtn');
+    const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveAllBtn = document.getElementById('saveAllBtn');
+    const fitBtn = document.getElementById('fitBtn');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeValue = document.getElementById('sizeValue');
+    const currentModeLabel = document.getElementById('currentModeLabel');
+    const currentShapeLabel = document.getElementById('currentShapeLabel');
+    const currentSizeLabel = document.getElementById('currentSizeLabel');
+    const modeButtons = [...document.querySelectorAll('[data-mode]')];
+    const shapeButtons = [...document.querySelectorAll('[data-shape]')];
+    const sizeButtons = [...document.querySelectorAll('[data-size]')];
+
+    const state = {
+      files: [],
+      activeIndex: -1,
+      mode: 'mosaic',
+      shape: 'lasso',
+      mosaicSize: 10,
+      drawing: false,
+      selection: null,
+      draftSelection: null,
+      pointerId: null
+    };
+
+    const modeLabels = {
+      mosaic: 'モザイク',
+      blur: 'ぼかし',
+      blackout: '黒塗り'
+    };
+
+    const shapeLabels = {
+      lasso: '投げ縄',
+      ellipse: '楕円',
+      rect: '長方形'
+    };
+
+    function setStatus(message) {
+      statusEl.textContent = message;
+    }
+
+    function updateLabels() {
+      sizeValue.textContent = state.mosaicSize;
+      currentModeLabel.textContent = modeLabels[state.mode];
+      currentShapeLabel.textContent = shapeLabels[state.shape];
+      currentSizeLabel.textContent = state.mosaicSize;
+      applyBtn.textContent = `${modeLabels[state.mode]}を適用`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[ch]);
+    }
+
+    function getActiveFile() {
+      return state.files[state.activeIndex] || null;
+    }
+
+    function renderFileList() {
+      fileList.innerHTML = '';
+      if (!state.files.length) {
+        fileList.innerHTML = '<div class="note">まだ画像はありません。</div>';
+        return;
+      }
+
+      state.files.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'file-item' + (index === state.activeIndex ? ' active' : '');
+        const thumbName = item.name.length > 18 ? item.name.slice(0, 15) + '...' : item.name;
+        div.innerHTML = `
+          <img src="${item.currentDataUrl}" alt="${escapeHtml(item.name)}">
+          <div class="file-name">${escapeHtml(thumbName)}</div>
+          <div class="file-meta">${item.width}×${item.height}</div>
+        `;
+        div.addEventListener('click', () => {
+          state.activeIndex = index;
+          state.selection = null;
+          state.draftSelection = null;
+          draw();
+          renderFileList();
+          setStatus(`「${item.name}」を選択しました。`);
+        });
+        fileList.appendChild(div);
+      });
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('read error'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('image load error'));
+        img.src = src;
+      });
+    }
+
+    async function handleFiles(fileListLike) {
+      const files = [...fileListLike].filter(file => file.type && file.type.startsWith('image/'));
+      if (!files.length) {
+        setStatus('画像ファイルを選択してください。');
+        return;
+      }
+
+      let loadedCount = 0;
+      for (const file of files) {
+        try {
+          const dataUrl = await readFileAsDataURL(file);
+          const img = await loadImage(dataUrl);
+          state.files.push({
+            name: file.name,
+            originalName: file.name.replace(/\.[^.]+$/, ''),
+            type: file.type || 'image/png',
+            image: img,
+            width: img.naturalWidth || img.width,
+            height: img.naturalHeight || img.height,
+            currentDataUrl: dataUrl,
+            history: []
+          });
+          loadedCount += 1;
+        } catch (err) {
+          console.error(err);
+          setStatus(`「${file.name}」の読み込みに失敗しました。`);
+        }
+      }
+
+      if (state.activeIndex === -1 && state.files.length) {
+        state.activeIndex = 0;
+      }
+
+      renderFileList();
+      draw();
+
+      const active = getActiveFile();
+      if (loadedCount > 0 && active) {
+        setStatus(`${loadedCount}件の画像を読み込みました。現在: ${active.name}`);
+      }
+      fileInput.value = '';
+    }
+
+    function syncCanvasSize() {
+      const active = getActiveFile();
+      if (!active) return;
+      canvas.width = active.width;
+      canvas.height = active.height;
+    }
+
+    function fitCanvasToViewport() {
+      const active = getActiveFile();
+      if (!active) return;
+      const wrap = document.getElementById('canvasWrap');
+      const maxW = Math.max(240, wrap.clientWidth - 32);
+      const maxH = Math.max(240, window.innerHeight * 0.7);
+      const scale = Math.min(maxW / active.width, maxH / active.height, 1);
+      canvas.style.width = `${Math.round(active.width * scale)}px`;
+      canvas.style.height = `${Math.round(active.height * scale)}px`;
+    }
+
+    function normalizeRect(x, y, w, h) {
+      return {
+        x: w < 0 ? x + w : x,
+        y: h < 0 ? y + h : y,
+        w: Math.abs(w),
+        h: Math.abs(h)
+      };
+    }
+
+    function drawSelectionOutline(sel) {
+      ctx.save();
+      ctx.strokeStyle = '#60a5fa';
+      ctx.fillStyle = 'rgba(96, 165, 250, 0.15)';
+      ctx.lineWidth = Math.max(2, canvas.width / 500);
+      ctx.setLineDash([10, 8]);
+
+      if (sel.type === 'rect') {
+        const r = normalizeRect(sel.x, sel.y, sel.w, sel.h);
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
+      } else if (sel.type === 'ellipse') {
+        const r = normalizeRect(sel.x, sel.y, sel.w, sel.h);
+        ctx.beginPath();
+        ctx.ellipse(r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w / 2, 1), Math.max(r.h / 2, 1), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (sel.type === 'lasso' && sel.points.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(sel.points[0].x, sel.points[0].y);
+        for (let i = 1; i < sel.points.length; i++) {
+          ctx.lineTo(sel.points[i].x, sel.points[i].y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const active = getActiveFile();
+      if (!active) {
+        canvas.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        return;
+      }
+
+      placeholder.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      syncCanvasSize();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(active.image, 0, 0);
+
+      const sel = state.draftSelection || state.selection;
+      if (sel) drawSelectionOutline(sel);
+      fitCanvasToViewport();
+      renderFileList();
+    }
+
+    function getCanvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY
+      };
+    }
+
+    function simplifyPoints(points, minDistance) {
+      const simplified = [points[0]];
+      for (let i = 1; i < points.length; i++) {
+        const prev = simplified[simplified.length - 1];
+        const curr = points[i];
+        if (Math.hypot(curr.x - prev.x, curr.y - prev.y) >= minDistance) {
+          simplified.push(curr);
+        }
+      }
+      return simplified.length >= 3 ? simplified : points;
+    }
+
+    function finalizeSelection(sel) {
+      if (!sel) return null;
+      if (sel.type === 'rect') {
+        const r = normalizeRect(sel.x, sel.y, sel.w, sel.h);
+        return (r.w < 2 || r.h < 2) ? null : { type: 'rect', ...r };
+      }
+      if (sel.type === 'ellipse') {
+        const r = normalizeRect(sel.x, sel.y, sel.w, sel.h);
+        return (r.w < 2 || r.h < 2) ? null : { type: 'ellipse', ...r };
+      }
+      if (sel.type === 'lasso') {
+        return (!sel.points || sel.points.length < 3) ? null : { type: 'lasso', points: simplifyPoints(sel.points, 1.2) };
+      }
+      return null;
+    }
+
+    function createSelectionMask(sel) {
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = canvas.width;
+      maskCanvas.height = canvas.height;
+      const mctx = maskCanvas.getContext('2d');
+      mctx.fillStyle = '#fff';
+
+      if (sel.type === 'rect') {
+        mctx.fillRect(sel.x, sel.y, sel.w, sel.h);
+      } else if (sel.type === 'ellipse') {
+        mctx.beginPath();
+        mctx.ellipse(sel.x + sel.w / 2, sel.y + sel.h / 2, Math.max(sel.w / 2, 1), Math.max(sel.h / 2, 1), 0, 0, Math.PI * 2);
+        mctx.fill();
+      } else if (sel.type === 'lasso') {
+        mctx.beginPath();
+        mctx.moveTo(sel.points[0].x, sel.points[0].y);
+        for (let i = 1; i < sel.points.length; i++) {
+          mctx.lineTo(sel.points[i].x, sel.points[i].y);
+        }
+        mctx.closePath();
+        mctx.fill();
+      }
+      return maskCanvas;
+    }
+
+    function pushHistory(active) {
+      active.history.push(active.currentDataUrl);
+      if (active.history.length > 20) active.history.shift();
+    }
+
+    async function applyProcessing() {
+      const active = getActiveFile();
+      if (!active) {
+        setStatus('先に画像を読み込んでください。');
+        return;
+      }
+      if (!state.selection) {
+        setStatus('先に処理範囲を選択してください。');
+        return;
+      }
+
+      pushHistory(active);
+
+      const baseCanvas = document.createElement('canvas');
+      baseCanvas.width = canvas.width;
+      baseCanvas.height = canvas.height;
+      const baseCtx = baseCanvas.getContext('2d');
+      baseCtx.drawImage(active.image, 0, 0);
+
+      const processedCanvas = document.createElement('canvas');
+      processedCanvas.width = baseCanvas.width;
+      processedCanvas.height = baseCanvas.height;
+      const pctx = processedCanvas.getContext('2d');
+
+      if (state.mode === 'mosaic') {
+        const pixelSize = Math.max(2, Number(state.mosaicSize) || 10);
+        const smallW = Math.max(1, Math.ceil(baseCanvas.width / pixelSize));
+        const smallH = Math.max(1, Math.ceil(baseCanvas.height / pixelSize));
+        const scaledCanvas = document.createElement('canvas');
+        scaledCanvas.width = smallW;
+        scaledCanvas.height = smallH;
+        const sctx = scaledCanvas.getContext('2d');
+        sctx.imageSmoothingEnabled = false;
+        sctx.drawImage(baseCanvas, 0, 0, smallW, smallH);
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(scaledCanvas, 0, 0, smallW, smallH, 0, 0, baseCanvas.width, baseCanvas.height);
+      } else if (state.mode === 'blur') {
+        pctx.filter = `blur(${Math.max(1, Math.round(state.mosaicSize / 2))}px)`;
+        pctx.drawImage(baseCanvas, 0, 0);
+        pctx.filter = 'none';
+      } else {
+        pctx.fillStyle = '#000';
+        pctx.fillRect(0, 0, processedCanvas.width, processedCanvas.height);
+      }
+
+      const maskCanvas = createSelectionMask(state.selection);
+      const maskedCanvas = document.createElement('canvas');
+      maskedCanvas.width = baseCanvas.width;
+      maskedCanvas.height = baseCanvas.height;
+      const mctx = maskedCanvas.getContext('2d');
+      mctx.drawImage(maskCanvas, 0, 0);
+      mctx.globalCompositeOperation = 'source-in';
+      mctx.drawImage(processedCanvas, 0, 0);
+
+      const mergedCanvas = document.createElement('canvas');
+      mergedCanvas.width = baseCanvas.width;
+      mergedCanvas.height = baseCanvas.height;
+      const mergedCtx = mergedCanvas.getContext('2d');
+      mergedCtx.drawImage(active.image, 0, 0);
+      mergedCtx.drawImage(maskedCanvas, 0, 0);
+
+      const mime = active.type.includes('png') ? 'image/png' : 'image/jpeg';
+      active.currentDataUrl = mergedCanvas.toDataURL(mime);
+      active.image = await loadImage(active.currentDataUrl);
+      draw();
+      setStatus(`${modeLabels[state.mode]}を適用しました。選択範囲はそのまま残ります。`);
+    }
+
+    async function undo() {
+      const active = getActiveFile();
+      if (!active || !active.history.length) {
+        setStatus('元に戻せる操作がありません。');
+        return;
+      }
+      active.currentDataUrl = active.history.pop();
+      active.image = await loadImage(active.currentDataUrl);
+      draw();
+      setStatus('1つ前の状態に戻しました。');
+    }
+
+    function clearSelection() {
+      state.selection = null;
+      state.draftSelection = null;
+      draw();
+      setStatus('選択を解除しました。');
+    }
+
+    function triggerDownload(filename, href) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function saveImage() {
+      const active = getActiveFile();
+      if (!active) {
+        setStatus('保存する画像がありません。');
+        return;
+      }
+      const ext = active.type.includes('png') ? 'png' : 'jpg';
+      triggerDownload(`${active.originalName || 'image'}_edited.${ext}`, active.currentDataUrl);
+      setStatus('現在の画像を保存しました。');
+    }
+
+    async function saveAllImages() {
+      if (!state.files.length) {
+        setStatus('保存する画像がありません。');
+        return;
+      }
+
+      if (window.JSZip) {
+        const zip = new JSZip();
+        for (const item of state.files) {
+          const ext = item.type.includes('png') ? 'png' : 'jpg';
+          const base64 = item.currentDataUrl.split(',')[1];
+          zip.file(`${item.originalName || 'image'}_edited.${ext}`, base64, { base64: true });
+        }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload('edited_images.zip', url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('全画像をZIPで一括保存しました。');
+      } else {
+        for (const item of state.files) {
+          const ext = item.type.includes('png') ? 'png' : 'jpg';
+          triggerDownload(`${item.originalName || 'image'}_edited.${ext}`, item.currentDataUrl);
+        }
+        setStatus('全画像を順番に保存しました。');
+      }
+    }
+
+    function pointerDown(event) {
+      if (event.pointerType === 'touch' && !event.isPrimary) return;
+      const active = getActiveFile();
+      if (!active) return;
+      state.pointerId = event.pointerId;
+      const p = getCanvasPoint(event);
+      state.drawing = true;
+
+      if (state.shape === 'rect') {
+        state.draftSelection = { type: 'rect', x: p.x, y: p.y, w: 0, h: 0 };
+      } else if (state.shape === 'ellipse') {
+        state.draftSelection = { type: 'ellipse', x: p.x, y: p.y, w: 0, h: 0 };
+      } else {
+        state.draftSelection = { type: 'lasso', points: [{ x: p.x, y: p.y }] };
+      }
+      draw();
+    }
+
+    function pointerMove(event) {
+      if (!state.drawing || event.pointerId !== state.pointerId || !state.draftSelection) return;
+      const p = getCanvasPoint(event);
+      const sel = state.draftSelection;
+
+      if (sel.type === 'rect' || sel.type === 'ellipse') {
+        sel.w = p.x - sel.x;
+        sel.h = p.y - sel.y;
+      } else {
+        sel.points.push({ x: p.x, y: p.y });
+      }
+      draw();
+    }
+
+    function pointerUp(event) {
+      if (!state.drawing || event.pointerId !== state.pointerId) return;
+      state.drawing = false;
+      state.pointerId = null;
+      state.selection = finalizeSelection(state.draftSelection);
+      state.draftSelection = null;
+      draw();
+      if (state.selection) {
+        setStatus('範囲を選択しました。Ctrl+M または「処理を適用」で反映できます。');
+      }
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    ['dragenter', 'dragover'].forEach(type => {
+      dropzone.addEventListener(type, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(type => {
+      dropzone.addEventListener(type, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        modeButtons.forEach(b => b.classList.toggle('active', b === btn));
+        updateLabels();
+      });
+    });
+
+    shapeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.shape = btn.dataset.shape;
+        shapeButtons.forEach(b => b.classList.toggle('active', b === btn));
+        updateLabels();
+        clearSelection();
+      });
+    });
+
+    function syncPresetButtons() {
+      sizeButtons.forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.size) === Number(state.mosaicSize));
+      });
+    }
+
+    sizeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mosaicSize = Number(btn.dataset.size);
+        sizeSlider.value = String(state.mosaicSize);
+        syncPresetButtons();
+        updateLabels();
+      });
+    });
+
+    sizeSlider.addEventListener('input', () => {
+      state.mosaicSize = Number(sizeSlider.value);
+      syncPresetButtons();
+      updateLabels();
+    });
+
+    applyBtn.addEventListener('click', applyProcessing);
+    clearSelectionBtn.addEventListener('click', clearSelection);
+    undoBtn.addEventListener('click', undo);
+    saveBtn.addEventListener('click', saveImage);
+    saveAllBtn.addEventListener('click', saveAllImages);
+    fitBtn.addEventListener('click', fitCanvasToViewport);
+
+    canvas.addEventListener('pointerdown', pointerDown);
+    canvas.addEventListener('pointermove', pointerMove);
+    window.addEventListener('pointerup', pointerUp);
+    window.addEventListener('pointercancel', pointerUp);
+
+    window.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+
+      if (key === 'm') {
+        e.preventDefault();
+        applyProcessing();
+      } else if (key === 'z') {
+        e.preventDefault();
+        undo();
+      } else if (key === 'd') {
+        e.preventDefault();
+        clearSelection();
+      } else if (key === 'a') {
+        e.preventDefault();
+        const active = getActiveFile();
+        if (active) {
+          state.selection = { type: 'rect', x: 0, y: 0, w: active.width, h: active.height };
+          state.draftSelection = null;
+          draw();
+          setStatus('画像全体を選択しました。');
+        }
+      } else if (key === 's' && e.shiftKey) {
+        e.preventDefault();
+        saveAllImages();
+      } else if (key === 's') {
+        e.preventDefault();
+        saveImage();
+      }
+    });
+
+    window.addEventListener('resize', fitCanvasToViewport);
+
+    updateLabels();
+    syncPresetButtons();
+  </script>
+</body>
+</html>
