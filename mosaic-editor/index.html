@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>画像モザイク・ぼかし・黒塗りエディタ</title>
+  <title>Image Mosaic/Blur/Blackout Editor</title>
+  <meta name="description" content="Edit images online by applying mosaic, blur, or blackout effects to selected areas. Supports multiple images, selection tools, and batch export." />
+  <meta name="keywords" content="image editor,mosaic,blur,blackout,privacy,pixelate,batch export,canvas" />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="./" />
+  <link rel="alternate" href="./ja/" hreflang="ja" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Image Mosaic/Blur/Blackout Editor" />
+  <meta property="og:description" content="Edit images online with mosaic, blur, or blackout effects. Supports multiple images and batch export." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Image Mosaic/Blur/Blackout Editor" />
+  <meta name="twitter:description" content="Edit images online with mosaic, blur, or blackout effects. Supports multiple images and batch export." />
   <style>
     :root {
       --bg: #0f172a;
@@ -308,47 +319,47 @@
 <body>
   <div class="app">
     <div class="header">
-      <h1>画像モザイク・ぼかし・黒塗りエディタ</h1>
-      <p>画像を複数読み込みし、投げ縄・楕円・長方形で選択した範囲へモザイク・ぼかし・黒塗りを適用できる静的Webページです。スマホ操作と一括保存にも対応しています。</p>
+      <h1>Image Mosaic/Blur/Blackout Editor</h1>
+      <p>A static web page that allows you to load multiple images and apply mosaic, blur, or blackout effects to selected areas using lasso, ellipse, or rectangle tools. Supports smartphone operations and batch saving.</p>
     </div>
 
     <div class="layout">
       <aside class="panel sidebar">
         <div class="section">
-          <h2>画像の読み込み</h2>
+          <h2>Image Loading</h2>
           <div id="dropzone" class="dropzone" tabindex="0">
-            <strong>クリックまたはドラッグ＆ドロップ</strong>
-            <span>画像ファイルを複数選択できます</span>
+            <strong>Click or drag & drop</strong>
+            <span>Select multiple image files</span>
           </div>
           <input id="fileInput" class="hidden" type="file" accept="image/*" multiple />
-          <div class="status" id="status">画像を選択してください。</div>
+          <div class="status" id="status">Please select images.</div>
         </div>
 
         <div class="section">
-          <h2>読み込み済み画像</h2>
+          <h2>Loaded Images</h2>
           <div id="fileList" class="file-list"></div>
         </div>
 
         <div class="section">
-          <h2>処理モード</h2>
+          <h2>Processing Mode</h2>
           <div class="mode-grid">
-            <button class="chip active" data-mode="mosaic">モザイク</button>
-            <button class="chip" data-mode="blur">ぼかし</button>
-            <button class="chip" data-mode="blackout">黒塗り</button>
+            <button class="chip active" data-mode="mosaic">Mosaic</button>
+            <button class="chip" data-mode="blur">Blur</button>
+            <button class="chip" data-mode="blackout">Blackout</button>
           </div>
         </div>
 
         <div class="section">
-          <h2>選択形状</h2>
+          <h2>Selection Shape</h2>
           <div class="shape-grid">
-            <button class="chip active" data-shape="lasso">投げ縄</button>
-            <button class="chip" data-shape="ellipse">楕円</button>
-            <button class="chip" data-shape="rect">長方形</button>
+            <button class="chip active" data-shape="lasso">Lasso</button>
+            <button class="chip" data-shape="ellipse">Ellipse</button>
+            <button class="chip" data-shape="rect">Rectangle</button>
           </div>
         </div>
 
         <div class="section">
-          <h2>モザイクサイズ</h2>
+          <h2>Mosaic Size</h2>
           <div class="size-grid">
             <button class="chip" data-size="5">5</button>
             <button class="chip active" data-size="10">10</button>
@@ -356,51 +367,51 @@
           </div>
           <div style="height: 12px"></div>
           <div class="label">
-            <span>スライダー</span>
+            <span>Slider</span>
             <strong id="sizeValue">10</strong>
           </div>
           <input id="sizeSlider" type="range" min="2" max="60" step="1" value="10" />
-          <p class="note">プリセットボタンでも、スライダーでも指定できます。</p>
+          <p class="note">Can be specified with preset buttons or slider.</p>
         </div>
 
         <div class="section">
-          <h2>操作</h2>
+          <h2>Operations</h2>
           <div class="button-row two">
-            <button id="applyBtn" class="primary">モザイクを適用</button>
-            <button id="clearSelectionBtn">選択解除</button>
-            <button id="undoBtn">元に戻す</button>
-            <button id="saveBtn">現在画像を保存</button>
-            <button id="saveAllBtn">一括保存</button>
-            <button id="fitBtn">画面に合わせる</button>
+            <button id="applyBtn" class="primary">Apply Mosaic</button>
+            <button id="clearSelectionBtn">Clear Selection</button>
+            <button id="undoBtn">Undo</button>
+            <button id="saveBtn">Save Current Image</button>
+            <button id="saveAllBtn">Batch Save</button>
+            <button id="fitBtn">Fit to Screen</button>
           </div>
         </div>
 
         <div class="section">
-          <h2>ショートカット</h2>
+          <h2>Shortcuts</h2>
           <div class="shortcuts">
-            <div class="shortcut"><span>処理を適用</span><kbd>Ctrl + M</kbd></div>
-            <div class="shortcut"><span>元に戻す</span><kbd>Ctrl + Z</kbd></div>
-            <div class="shortcut"><span>選択解除</span><kbd>Ctrl + D</kbd></div>
-            <div class="shortcut"><span>画像全選択</span><kbd>Ctrl + A</kbd></div>
-            <div class="shortcut"><span>一括保存</span><kbd>Ctrl + Shift + S</kbd></div>
-            <div class="shortcut"><span>保存</span><kbd>Ctrl + S</kbd></div>
+            <div class="shortcut"><span>Apply Processing</span><kbd>Ctrl + M</kbd></div>
+            <div class="shortcut"><span>Undo</span><kbd>Ctrl + Z</kbd></div>
+            <div class="shortcut"><span>Clear Selection</span><kbd>Ctrl + D</kbd></div>
+            <div class="shortcut"><span>Select All Images</span><kbd>Ctrl + A</kbd></div>
+            <div class="shortcut"><span>Batch Save</span><kbd>Ctrl + Shift + S</kbd></div>
+            <div class="shortcut"><span>Save</span><kbd>Ctrl + S</kbd></div>
           </div>
         </div>
       </aside>
 
       <main class="panel main">
         <div class="toolbar">
-          <span class="note">現在の処理: <strong id="currentModeLabel">モザイク</strong></span>
-          <span class="note">現在の形状: <strong id="currentShapeLabel">投げ縄</strong></span>
-          <span class="note">現在のサイズ: <strong id="currentSizeLabel">10</strong></span>
-          <span class="note">スマホでは1本指で描画、2本指でスクロール/ズームしてください。</span>
-          <span class="note">Ctrl+A で画像全体を選択できます。</span>
+          <span class="note">Current Processing: <strong id="currentModeLabel">Mosaic</strong></span>
+          <span class="note">Current Shape: <strong id="currentShapeLabel">Lasso</strong></span>
+          <span class="note">Current Size: <strong id="currentSizeLabel">10</strong></span>
+          <span class="note">On smartphones, draw with one finger, scroll/zoom with two fingers.</span>
+          <span class="note">Use Ctrl+A to select the entire image.</span>
         </div>
 
         <div class="canvas-wrap" id="canvasWrap">
           <div id="placeholder" class="placeholder">
-            <strong>プレビューはここに表示されます</strong>
-            画像を選択すると編集を開始できます。
+            <strong>Preview will be displayed here</strong>
+            Select an image to start editing.
           </div>
           <canvas id="canvas" class="hidden"></canvas>
         </div>
@@ -445,15 +456,15 @@
     };
 
     const modeLabels = {
-      mosaic: 'モザイク',
-      blur: 'ぼかし',
-      blackout: '黒塗り'
+      mosaic: 'Mosaic',
+      blur: 'Blur',
+      blackout: 'Blackout'
     };
 
     const shapeLabels = {
-      lasso: '投げ縄',
-      ellipse: '楕円',
-      rect: '長方形'
+      lasso: 'Lasso',
+      ellipse: 'Ellipse',
+      rect: 'Rectangle'
     };
 
     function setStatus(message) {
@@ -465,7 +476,7 @@
       currentModeLabel.textContent = modeLabels[state.mode];
       currentShapeLabel.textContent = shapeLabels[state.shape];
       currentSizeLabel.textContent = state.mosaicSize;
-      applyBtn.textContent = `${modeLabels[state.mode]}を適用`;
+      applyBtn.textContent = `Apply ${modeLabels[state.mode]}`;
     }
 
     function escapeHtml(str) {
@@ -485,7 +496,7 @@
     function renderFileList() {
       fileList.innerHTML = '';
       if (!state.files.length) {
-        fileList.innerHTML = '<div class="note">まだ画像はありません。</div>';
+        fileList.innerHTML = '<div class="note">No images yet.</div>';
         return;
       }
 
@@ -504,7 +515,7 @@
           state.draftSelection = null;
           draw();
           renderFileList();
-          setStatus(`「${item.name}」を選択しました。`);
+          setStatus(`Selected "${item.name}".`);
         });
         fileList.appendChild(div);
       });
@@ -531,7 +542,7 @@
     async function handleFiles(fileListLike) {
       const files = [...fileListLike].filter(file => file.type && file.type.startsWith('image/'));
       if (!files.length) {
-        setStatus('画像ファイルを選択してください。');
+        setStatus('Please select image files.');
         return;
       }
 
@@ -553,7 +564,7 @@
           loadedCount += 1;
         } catch (err) {
           console.error(err);
-          setStatus(`「${file.name}」の読み込みに失敗しました。`);
+          setStatus(`Failed to load "${file.name}".`);
         }
       }
 
@@ -566,7 +577,7 @@
 
       const active = getActiveFile();
       if (loadedCount > 0 && active) {
-        setStatus(`${loadedCount}件の画像を読み込みました。現在: ${active.name}`);
+        setStatus(`${loadedCount} image(s) loaded. Current: ${active.name}`);
       }
       fileInput.value = '';
     }
@@ -719,11 +730,11 @@
     async function applyProcessing() {
       const active = getActiveFile();
       if (!active) {
-        setStatus('先に画像を読み込んでください。');
+        setStatus('Please load images first.');
         return;
       }
       if (!state.selection) {
-        setStatus('先に処理範囲を選択してください。');
+        setStatus('Please select a processing area first.');
         return;
       }
 
@@ -781,26 +792,26 @@
       active.currentDataUrl = mergedCanvas.toDataURL(mime);
       active.image = await loadImage(active.currentDataUrl);
       draw();
-      setStatus(`${modeLabels[state.mode]}を適用しました。選択範囲はそのまま残ります。`);
+      setStatus(`${modeLabels[state.mode]} applied. Selection remains.`);
     }
 
     async function undo() {
       const active = getActiveFile();
       if (!active || !active.history.length) {
-        setStatus('元に戻せる操作がありません。');
+        setStatus('No operations to undo.');
         return;
       }
       active.currentDataUrl = active.history.pop();
       active.image = await loadImage(active.currentDataUrl);
       draw();
-      setStatus('1つ前の状態に戻しました。');
+      setStatus('Reverted to previous state.');
     }
 
     function clearSelection() {
       state.selection = null;
       state.draftSelection = null;
       draw();
-      setStatus('選択を解除しました。');
+      setStatus('Selection cleared.');
     }
 
     function triggerDownload(filename, href) {
@@ -815,17 +826,17 @@
     function saveImage() {
       const active = getActiveFile();
       if (!active) {
-        setStatus('保存する画像がありません。');
+        setStatus('No image to save.');
         return;
       }
       const ext = active.type.includes('png') ? 'png' : 'jpg';
       triggerDownload(`${active.originalName || 'image'}_edited.${ext}`, active.currentDataUrl);
-      setStatus('現在の画像を保存しました。');
+      setStatus('Current image saved.');
     }
 
     async function saveAllImages() {
       if (!state.files.length) {
-        setStatus('保存する画像がありません。');
+        setStatus('No images to save.');
         return;
       }
 
@@ -840,13 +851,13 @@
         const url = URL.createObjectURL(blob);
         triggerDownload('edited_images.zip', url);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setStatus('全画像をZIPで一括保存しました。');
+        setStatus('All images saved as ZIP.');
       } else {
         for (const item of state.files) {
           const ext = item.type.includes('png') ? 'png' : 'jpg';
           triggerDownload(`${item.originalName || 'image'}_edited.${ext}`, item.currentDataUrl);
         }
-        setStatus('全画像を順番に保存しました。');
+        setStatus('All images saved sequentially.');
       }
     }
 
@@ -890,7 +901,7 @@
       state.draftSelection = null;
       draw();
       if (state.selection) {
-        setStatus('範囲を選択しました。Ctrl+M または「処理を適用」で反映できます。');
+        setStatus('Area selected. Press Ctrl+M or "Apply Processing" to apply.');
       }
     }
 
@@ -991,7 +1002,7 @@
           state.selection = { type: 'rect', x: 0, y: 0, w: active.width, h: active.height };
           state.draftSelection = null;
           draw();
-          setStatus('画像全体を選択しました。');
+          setStatus('Entire image selected.');
         }
       } else if (key === 's' && e.shiftKey) {
         e.preventDefault();

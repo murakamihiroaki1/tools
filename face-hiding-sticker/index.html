@@ -1,27 +1,28 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>顔隠しスタンプアプリ | 画像にハート・星・雲・猫・うさぎスタンプを載せて保存</title>
-  <meta name="description" content="画像に顔隠しスタンプを載せて保存できる、スマホ対応の静的Webアプリ。ハート、星、雲、猫、うさぎのスタンプを選んで顔隠し画像を簡単に作成できます。" />
+  <title>Face Hiding Sticker App | Add Heart, Star, Cloud, Cat, Rabbit Stickers to Images</title>
+  <meta name="description" content="A mobile-friendly static web app for hiding faces in images with stickers. Choose from hearts, stars, clouds, cats, and rabbits to create face-stamped images easily." />
   <meta name="robots" content="index,follow" />
-  <link rel="canonical" href="https://face-hiding-sticker.pages.dev/" />
-  <meta name="keywords" content="顔隠し,スタンプ,画像編集,透過PNG,ハート,星,雲,猫,うさぎ,静的サイト,Webアプリ" />
+  <link rel="canonical" href="https://face-hiding-sticker.pages.dev/en/" />
+  <link rel="alternate" href="./ja/" hreflang="ja" />
+  <meta name="keywords" content="face hiding,sticker,image editor,transparent PNG,heart,star,cloud,cat,rabbit,web app" />
   <meta name="author" content="Hiroaki Murakami" />
   <meta name="theme-color" content="#f8fafc" />
-  <meta name="application-name" content="顔隠しスタンプアプリ" />
+  <meta name="application-name" content="Face Hiding Sticker App" />
   <link rel="icon" href="favicon.ico" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://face-hiding-sticker.pages.dev/" />
+  <meta property="og:url" content="https://face-hiding-sticker.pages.dev/en/" />
   <meta property="og:image" content="https://face-hiding-sticker.pages.dev//ogp.png" />
-  <meta property="og:title" content="顔隠しスタンプアプリ" />
-  <meta property="og:description" content="画像に顔隠しスタンプを載せて保存できる、スマホ対応の静的Webアプリです。" />
-  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Face Hiding Sticker App" />
+  <meta property="og:description" content="A mobile-friendly web app for hiding faces with decorative stickers." />
+  <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://face-hiding-sticker.pages.dev//ogp.png" />
-  <meta name="twitter:title" content="顔隠しスタンプアプリ" />
-  <meta name="twitter:description" content="画像に顔隠しスタンプを載せて保存できる、スマホ対応の静的Webアプリです。" />
+  <meta name="twitter:title" content="Face Hiding Sticker App" />
+  <meta name="twitter:description" content="A mobile-friendly web app for hiding faces with decorative stickers." />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -209,73 +210,73 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "顔隠しスタンプアプリ",
+      "name": "Face Hiding Sticker App",
       "applicationCategory": "MultimediaApplication",
       "operatingSystem": "Web",
       "browserRequirements": "HTML5, JavaScript",
-      "inLanguage": "ja",
-      "description": "画像に顔隠しスタンプを載せて保存できる、スマホ対応の静的Webアプリ。ハート、星、雲、猫、うさぎのスタンプを選択できます。"
+      "inLanguage": "en",
+      "description": "A mobile-friendly web app to hide faces with decorative stickers like hearts, stars, clouds, cats, and rabbits."
     }
   </script>
 </head>
 <body>
-  <h1 style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">顔隠しスタンプアプリ｜画像にハート・星・雲・猫・うさぎスタンプを載せて保存できる無料Webアプリ</h1>
+  <h1 style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Face Hiding Sticker App | Free web app to hide faces with heart, star, cloud, cat, and rabbit stickers</h1>
   <div class="wrap">
     <div class="card">
-      <div class="card-header">顔隠しスタンプアプリ</div>
+      <div class="card-header">Face Hiding Sticker App</div>
       <div class="card-body">
         <div class="section">
-          <div class="hint" id="appHelp">スマホでもPCでも使えます。画像をアップロードし、スタンプを顔の位置へ移動して保存してください。</div>
+          <div class="hint" id="appHelp">Works on both mobile and desktop. Upload an image, move stickers to cover faces, and save.</div>
         </div>
 
         <div class="section">
-          <label class="label" for="photoInput">元画像をアップロード</label>
+          <label class="label" for="photoInput">Upload Image</label>
           <input id="photoInput" type="file" accept="image/*" aria-describedby="appHelp" />
         </div>
 
         <div class="section">
-          <div class="label">内蔵スタンプを選択</div>
-          <div id="presetStampGrid" class="stamp-grid" role="radiogroup" aria-label="内蔵スタンプ一覧"></div>
-          <div class="control-help">サムネイルをタップしてスタンプを選べます。現在はハート、星、雲、猫、うさぎのみ利用できます。</div>
+          <div class="label">Select Sticker</div>
+          <div id="presetStampGrid" class="stamp-grid" role="radiogroup" aria-label="Available stickers"></div>
+          <div class="control-help">Tap a sticker thumbnail to select it. Currently available: hearts, stars, clouds, cats, and rabbits.</div>
         </div>
 
         <div class="section">
-          <div class="row-between"><span>サイズ</span><span id="scaleValue">28%</span></div>
-          <input id="scaleRange" type="range" min="5" max="80" step="1" value="28" aria-label="スタンプのサイズ" />
-          <div class="control-help">スライダーでスタンプサイズを調整できます。</div>
+          <div class="row-between"><span>Size</span><span id="scaleValue">28%</span></div>
+          <input id="scaleRange" type="range" min="5" max="80" step="1" value="28" aria-label="Sticker size" />
+          <div class="control-help">Adjust sticker size with the slider.</div>
         </div>
 
         <div class="section">
-          <div class="row-between"><span>回転</span><span id="rotationValue">0°</span></div>
-          <input id="rotationRange" type="range" min="-180" max="180" step="1" value="0" aria-label="スタンプの回転" />
-          <div class="control-help">スライダーでスタンプを回転できます。</div>
+          <div class="row-between"><span>Rotation</span><span id="rotationValue">0°</span></div>
+          <input id="rotationRange" type="range" min="-180" max="180" step="1" value="0" aria-label="Sticker rotation" />
+          <div class="control-help">Rotate stickers with the slider.</div>
         </div>
 
         <div class="btn-grid">
-          <button class="btn" id="smallerBtn" type="button">縮小</button>
-          <button class="btn" id="biggerBtn" type="button">拡大</button>
-          <button class="btn" id="resetBtn" type="button">リセット</button>
-          <button class="btn-danger" id="clearBtn" type="button">画像クリア</button>
+          <button class="btn" id="smallerBtn" type="button">Decrease</button>
+          <button class="btn" id="biggerBtn" type="button">Increase</button>
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+          <button class="btn-danger" id="clearBtn" type="button">Clear Image</button>
         </div>
 
-        <button class="btn-primary" id="saveBtn" type="button">PNGで保存</button>
-        <div class="status" id="statusMessage" role="status" aria-live="polite">準備完了。画像をアップロードしてください。</div>
+        <button class="btn-primary" id="saveBtn" type="button">Save as PNG</button>
+        <div class="status" id="statusMessage" role="status" aria-live="polite">Ready. Upload an image to get started.</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-header">プレビュー</div>
+      <div class="card-header">Preview</div>
       <div class="card-body">
-        <p class="preview-text">画像を読み込んだあと、スタンプをドラッグして顔の位置に合わせてください。サイズ変更と回転もできます。</p>
+        <p class="preview-text">After loading an image, drag stickers to cover faces. You can also resize and rotate them.</p>
         <div class="preview-box">
-          <label class="sr-only" for="canvas">画像プレビューキャンバス</label>
-          <canvas id="canvas" width="960" height="960" tabindex="0" role="img" aria-label="顔隠しスタンプの編集エリア"></canvas>
-          <div class="control-help">ドラッグまたはタッチでスタンプを移動できます。キーボードでは矢印キーで移動、Shift+矢印キーで大きく移動します。</div>
-          <div class="keyboard-grid" aria-label="スタンプ位置のキーボード代替操作">
-            <button class="kbd-btn" id="upBtn" type="button">↑ 上へ</button>
-            <button class="kbd-btn" id="downBtn" type="button">↓ 下へ</button>
-            <button class="kbd-btn" id="leftBtn" type="button">← 左へ</button>
-            <button class="kbd-btn" id="rightBtn" type="button">→ 右へ</button>
+          <label class="sr-only" for="canvas">Image preview canvas</label>
+          <canvas id="canvas" width="960" height="960" tabindex="0" role="img" aria-label="Face sticker editing area"></canvas>
+          <div class="control-help">Drag or touch to move stickers. Use arrow keys to move, Shift+arrow for larger movements.</div>
+          <div class="keyboard-grid" aria-label="Keyboard sticker position controls">
+            <button class="kbd-btn" id="upBtn" type="button">↑ Up</button>
+            <button class="kbd-btn" id="downBtn" type="button">↓ Down</button>
+            <button class="kbd-btn" id="leftBtn" type="button">← Left</button>
+            <button class="kbd-btn" id="rightBtn" type="button">→ Right</button>
           </div>
         </div>
       </div>
@@ -328,12 +329,12 @@
     };
 
     const PRESET_STAMP_META = [
-      { key: 'heartPink', label: 'ピンクハート' },
-      { key: 'heartRed', label: 'レッドハート' },
-      { key: 'star', label: '星' },
-      { key: 'cloud', label: '雲' },
-      { key: 'cat', label: '猫' },
-      { key: 'rabbit', label: 'うさぎ' }
+      { key: 'heartPink', label: 'Pink Heart' },
+      { key: 'heartRed', label: 'Red Heart' },
+      { key: 'star', label: 'Star' },
+      { key: 'cloud', label: 'Cloud' },
+      { key: 'cat', label: 'Cat' },
+      { key: 'rabbit', label: 'Rabbit' }
     ];
 
     const canvas = document.getElementById('canvas');
@@ -415,7 +416,7 @@
         ctx.fillStyle = '#475569';
         ctx.font = '28px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('画像をアップロードしてください', canvas.width / 2, canvas.height / 2);
+        ctx.fillText('Upload an image to begin', canvas.width / 2, canvas.height / 2);
       }
 
       if (state.stampImage) {
@@ -521,7 +522,7 @@
         state.stampImage = img;
         drawCanvas();
         const meta = PRESET_STAMP_META.find((x) => x.key === key);
-        setStatus('内蔵スタンプを「' + (meta ? meta.label : key) + '」に変更しました。');
+        setStatus('Changed sticker to: ' + (meta ? meta.label : key));
       });
     }
 
@@ -573,7 +574,7 @@
               state.stampX = canvas.width / 2;
               state.stampY = canvas.height / 2;
               drawCanvas();
-              setStatus('元画像を読み込みました。縦横比を維持したまま最大 ' + MAX_CANVAS_SIZE + 'px に調整しました。');
+              setStatus('Image loaded. Aspect ratio maintained, resized to max ' + MAX_CANVAS_SIZE + 'px.');
             };
             resizedImage.src = offscreen.toDataURL('image/png');
           } else {
@@ -583,7 +584,7 @@
             state.stampX = canvas.width / 2;
             state.stampY = canvas.height / 2;
             drawCanvas();
-            setStatus('元画像を読み込みました。元の縦横比を維持して表示しています。');
+            setStatus('Image loaded. Original aspect ratio maintained.');
           }
         });
       });
@@ -605,25 +606,25 @@
       state.stampScale = clamp(state.stampScale - 0.03, 0.05, 0.8);
       updateLabels();
       drawCanvas();
-      setStatus('スタンプを縮小しました。');
+      setStatus('Sticker decreased.');
     });
 
     biggerBtn.addEventListener('click', () => {
       state.stampScale = clamp(state.stampScale + 0.03, 0.05, 0.8);
       updateLabels();
       drawCanvas();
-      setStatus('スタンプを拡大しました。');
+      setStatus('Sticker increased.');
     });
 
     resetBtn.addEventListener('click', () => {
       resetStamp();
-      setStatus('スタンプ位置と設定をリセットしました。');
+      setStatus('Sticker position and settings reset.');
     });
 
     clearBtn.addEventListener('click', () => {
       state.bgImage = null;
       drawCanvas();
-      setStatus('元画像をクリアしました。');
+      setStatus('Image cleared.');
     });
 
     saveBtn.addEventListener('click', () => {
@@ -631,13 +632,13 @@
       a.href = canvas.toDataURL('image/png');
       a.download = 'face-stamped-image.png';
       a.click();
-      setStatus('PNG画像を保存しました。');
+      setStatus('PNG image saved.');
     });
 
-    upBtn.addEventListener('click', () => { nudgeStamp(0, -10); setStatus('スタンプを上に移動しました。'); });
-    downBtn.addEventListener('click', () => { nudgeStamp(0, 10); setStatus('スタンプを下に移動しました。'); });
-    leftBtn.addEventListener('click', () => { nudgeStamp(-10, 0); setStatus('スタンプを左に移動しました。'); });
-    rightBtn.addEventListener('click', () => { nudgeStamp(10, 0); setStatus('スタンプを右に移動しました。'); });
+    upBtn.addEventListener('click', () => { nudgeStamp(0, -10); setStatus('Sticker moved up.'); });
+    downBtn.addEventListener('click', () => { nudgeStamp(0, 10); setStatus('Sticker moved down.'); });
+    leftBtn.addEventListener('click', () => { nudgeStamp(-10, 0); setStatus('Sticker moved left.'); });
+    rightBtn.addEventListener('click', () => { nudgeStamp(10, 0); setStatus('Sticker moved right.'); });
 
     canvas.addEventListener('mousedown', startDrag);
     canvas.addEventListener('mousemove', moveDrag);
@@ -651,19 +652,19 @@
       const step = event.shiftKey ? 30 : 10;
       if (event.key === 'ArrowUp') {
         nudgeStamp(0, -step);
-        setStatus('スタンプを上に移動しました。');
+        setStatus('Sticker moved up.');
         event.preventDefault();
       } else if (event.key === 'ArrowDown') {
         nudgeStamp(0, step);
-        setStatus('スタンプを下に移動しました。');
+        setStatus('Sticker moved down.');
         event.preventDefault();
       } else if (event.key === 'ArrowLeft') {
         nudgeStamp(-step, 0);
-        setStatus('スタンプを左に移動しました。');
+        setStatus('Sticker moved left.');
         event.preventDefault();
       } else if (event.key === 'ArrowRight') {
         nudgeStamp(step, 0);
-        setStatus('スタンプを右に移動しました。');
+        setStatus('Sticker moved right.');
         event.preventDefault();
       }
     });
@@ -671,7 +672,7 @@
     renderPresetStampGrid();
     loadPresetStamp('heartPink');
     updateLabels();
-    setStatus('準備完了。画像をアップロードしてください。');
+    setStatus('Ready. Upload an image to get started.');
   </script>
 </body>
 </html>
