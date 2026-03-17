@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画像編集ツール集 | モザイク・連結・顔隠しスタンプ</title>
+  <meta name="description" content="ブラウザで使える無料画像編集ツール集。モザイク・ぼかし・黒塗り、画像連結、顔隠しスタンプなど、複数のツールが利用できます。" />
+  <meta name="robots" content="index,follow" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+      color: #1f2937;
+      line-height: 1.8;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 16px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lead {
+      font-size: 1.1rem;
+      color: #6b7280;
+      margin-bottom: 48px;
+      max-width: 600px;
+    }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .tool-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+      border-color: #3b82f6;
+    }
+    .tool-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      width: 60px;
+      height: 60px;
+      background: #f3f4f6;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tool-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+    .tool-desc {
+      color: #6b7280;
+      margin-bottom: 16px;
+      flex-grow: 1;
+      font-size: 0.95rem;
+    }
+    .tool-link {
+      display: inline-block;
+      color: #3b82f6;
+      font-weight: 600;
+      margin-top: auto;
+      transition: color 0.2s ease;
+    }
+    .tool-card:hover .tool-link {
+      color: #1e40af;
+    }
+    .footer {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.9rem;
+      padding-top: 32px;
+      border-top: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎨 画像編集ツール集</h1>
+    <p class="lead">ブラウザで使える無料の画像編集ツール。インストール不要でそのまま使えます。プライバシー保護や画像加工に便利です。</p>
+
+    <div class="tools-grid">
+      <a href="./mosaic-editor/" class="tool-card">
+        <div class="tool-icon">🖼️</div>
+        <div class="tool-title">モザイク・ぼかし・黒塗りエディタ</div>
+        <div class="tool-desc">画像の特定箇所にモザイク、ぼかし、黒塗り効果を適用。顔やナンバープレートなの隠蔽に便利です。複数の選択ツールで細かく編集できます。</div>
+        <div class="tool-link">→ ツールを開く</div>
+      </a>
+
+      <a href="./image-merge/" class="tool-card">
+        <div class="tool-icon">📸</div>
+        <div class="tool-title">画像連結アプリ</div>
+        <div class="tool-desc">複数の画像をドラッグ&ドロップで読み込み、様々なレイアウトで1枚に結合。2～16枚まで対応。1×n から 4×n など自由に配置できます。</div>
+        <div class="tool-link">→ ツールを開く</div>
+      </a>
+
+      <a href="./face-hiding-sticker/" class="tool-card">
+        <div class="tool-icon">✨</div>
+        <div class="tool-title">顔隠しスタンプアプリ</div>
+        <div class="tool-desc">画像にハート、星、雲、猫、うさぎなどの可愛いスタンプを付けて顔を隠します。スマートフォンにも対応。直感的に操作できます。</div>
+        <div class="tool-link">→ ツールを開く</div>
+      </a>
+    </div>
+
+    <div class="footer">
+      <p>すべてのツールはブラウザで動作します。データはサーバーに送信されません。プライベートに安全に使用できます。</p>
+    </div>
+  </div>
+</body>
+</html>
